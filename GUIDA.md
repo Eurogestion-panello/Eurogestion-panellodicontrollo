@@ -54,6 +54,19 @@ Cosa vedi tu se apri il suo gestionale: lavori normalmente, con un avviso rosso 
 2. Controlla data, importo e **nuova scadenza** (il pannello la propone già: +1 mese o +1 anno).
 3. Aggiungi una nota se vuoi (es. numero del bonifico) → **Conferma**.
 
+### Cosa vede il titolare dell'abbonamento
+Ogni volta che premi **Conferma** in "Abbonamento" o "Registra pagamento", il pannello copia nel progetto del salone una sintesi:
+piano, importo, scadenza e ultimo pagamento (le **note restano solo tue**). Il titolare la vede nel suo gestionale:
+- sezione **Abbonamento** (menu in basso): stato, "attivo fino al", piano e importo, ultimo pagamento ricevuto;
+- un **avviso in alto** quando mancano 7 giorni o meno alla scadenza (giallo) o quando è scaduto (rosso).
+
+### Novità per i gestionali
+In fondo al pannello c'è il riquadro **"Novità per i gestionali"**.
+1. Premi **Nuova novità**, scrivi titolo e testo (es. cosa cambia e come si usa) → **Conferma**.
+2. La novità compare subito nel gestionale di **tutti i saloni**, sezione **Novità**, con un pallino col numero delle novità non lette
+   (il pallino sparisce quando il titolare apre la sezione).
+3. Per toglierla premi **Elimina**: sparisce da tutti i gestionali.
+
 ### Colori dell'abbonamento
 - **Verde**: pagato.
 - **Giallo**: scade entro 7 giorni.
@@ -71,7 +84,7 @@ Progetto: **eurogestion-panello**. Contiene il registro degli abbonamenti.
 1. Progetto creato e app Web aggiunta (configurazione già nel file `config.js` del pannello).
 2. **Authentication** → Metodo di accesso → **Email/password** attivo → utente Eurogestion creato.
 3. **Firestore** creato in Europa, in modalità produzione.
-4. **Regole**: quelle del file `regole-progetto-eurogestion.rules`.
+4. **Regole**: quelle del file `regole-progetto-eurogestion.rules` (aggiornate: comprendono anche le **Novità**, da ripubblicare).
 5. Documento **`staff/<UID>`** creato (UID dell'utente Eurogestion *in questo progetto*).
 6. **Authentication → Impostazioni → Domini autorizzati**: `eurogestion-panello.github.io`.
 

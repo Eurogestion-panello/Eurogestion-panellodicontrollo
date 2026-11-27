@@ -6,7 +6,7 @@
    - registro abbonamenti (solo promemoria dei pagamenti, che avvengono fuori dal pannello) nel progetto di Eurogestion. */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, collection, query, where, orderBy, limit, getDocs, getCountFromServer } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, where, orderBy, limit, getDocs, getCountFromServer } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,7 +74,7 @@ async function caricaAbb() {
 async function carica() {
   $('lista').innerHTML = '<p class="hint">Carico i saloni…</p>';
   await Promise.all(S.map(async s => { s.dati = await caricaSalone(s); }).concat([caricaAbb()]));
-  disegna();
+  disegna(); caricaNovita();
 }
 
 /* ---------- disegno ---------- */
@@ -115,6 +115,39 @@ function disegna() {
   document.querySelectorAll('[data-pag]').forEach(b => b.onclick = () => registraPagamento(S.find(s => s.id === b.dataset.pag)));
 }
 
+/* ---------- copia dell'abbonamento nel progetto del salone: il titolare la vede nel suo gestionale (sezione Abbonamento).
+   Solo piano, importo, scadenza e ultimo pagamento: le note restano solo nel pannello. ---------- */
+async function copiaAlSalone(s, a) {
+  const u = (a.pagamenti || []).slice(-1)[0] || null;
+  try {
+    await setDoc(doc(s.db, 'saloni', s.salone, 'servizio', 'abbonamento'), { piano: a.piano || 'mensile', importo: Number(a.importo) || 0, scadenza: a.scadenza || '', ultimoPagamento: u ? { data: u.data, importo: u.importo } : null, agg: Date.now() });
+    return true;
+  } catch (e) { alert('Registro salvato, ma non sono riuscito a copiarlo nel gestionale del salone (permesso Eurogestion o regole mancanti in quel progetto).'); return false; }
+}
+
+/* ---------- novità per tutti i gestionali (progetto Eurogestion, raccolta "novita": la leggono tutti i gestionali) ---------- */
+let NOV = [];
+async function caricaNovita() {
+  if (!C || !C.auth.currentUser) { $('novita').hidden = true; return; }
+  $('novita').hidden = false;
+  try { const q = await getDocs(query(collection(C.db, 'novita'), orderBy('data', 'desc'), limit(30))); NOV = q.docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { NOV = null; }
+  $('novLista').innerHTML = NOV === null ? '<p class="err">Non riesco a leggere le novità: incolla le regole aggiornate nel progetto eurogestion-panello.</p>'
+    : NOV.length ? NOV.map(n => `<div class="nov"><div><span class="hint">${esc(new Date(n.data).toLocaleDateString('it-IT'))}</span> <b>${esc(n.titolo)}</b><p>${esc(n.testo)}</p></div><button class="bt peric" data-novdel="${esc(n.id)}">Elimina</button></div>`).join('')
+    : '<p class="hint">Nessuna novità pubblicata.</p>';
+  document.querySelectorAll('[data-novdel]').forEach(b => b.onclick = async () => {
+    const n = NOV.find(x => x.id === b.dataset.novdel);
+    if (!await finestra(`<h3>Eliminare questa novità?</h3><p><b>${esc(n.titolo)}</b></p><p class="hint">Sparisce da tutti i gestionali.</p>`)) return;
+    try { await deleteDoc(doc(C.db, 'novita', n.id)); caricaNovita(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); }
+  });
+}
+$('novNuova').onclick = async () => {
+  const r = await finestra(`<h3>Nuova novità per i gestionali</h3><p class="hint">La vedranno i titolari di tutti i saloni, nella sezione “Novità” del loro gestionale.</p>
+    <label>Titolo<input name="titolo" placeholder="Es. Nuovi promemoria per i clienti"></label>
+    <label>Testo<textarea name="testo" rows="5" placeholder="Cosa cambia e come si usa"></textarea></label>`);
+  if (!r || !r.titolo.trim() || !r.testo.trim()) return;
+  try { await addDoc(collection(C.db, 'novita'), { titolo: r.titolo.trim(), testo: r.testo.trim(), data: Date.now() }); caricaNovita(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); }
+};
+
 /* ---------- finestre ---------- */
 function finestra(html) {
   return new Promise(r => {
@@ -146,7 +179,8 @@ async function modificaAbb(s) {
   if (!r) return;
   const nuovo = Object.assign({}, a, { piano: r.piano, importo: Number(r.importo) || 0, scadenza: r.scadenza || '', note: r.note.trim(), agg: Date.now() });
   delete nuovo.errore;
-  try { await setDoc(doc(C.db, 'abbonamenti', s.id), nuovo); s.abb = nuovo; disegna(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); }
+  try { await setDoc(doc(C.db, 'abbonamenti', s.id), nuovo); s.abb = nuovo; disegna(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); return; }
+  await copiaAlSalone(s, nuovo);
 }
 async function registraPagamento(s) {
   const a = s.abb || {}, piano = a.piano || 'mensile';
@@ -161,5 +195,6 @@ async function registraPagamento(s) {
   const pag = (a.pagamenti || []).concat({ data: r.data, importo: Number(r.importo) || 0, nota: r.nota.trim() }).slice(-60);
   const nuovo = Object.assign({}, a, { piano, scadenza: r.scadenza, pagamenti: pag, agg: Date.now() });
   delete nuovo.errore;
-  try { await setDoc(doc(C.db, 'abbonamenti', s.id), nuovo); s.abb = nuovo; disegna(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); }
+  try { await setDoc(doc(C.db, 'abbonamenti', s.id), nuovo); s.abb = nuovo; disegna(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); return; }
+  await copiaAlSalone(s, nuovo);
 }

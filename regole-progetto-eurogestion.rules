@@ -14,5 +14,10 @@ service cloud.firestore {
     match /abbonamenti/{id} {
       allow read, write: if eurogestion();
     }
+    // novità per i gestionali dei saloni: le leggono tutti i gestionali (non sono dati riservati), le scrive solo Eurogestion
+    match /novita/{id} {
+      allow read: if true;
+      allow write: if eurogestion();
+    }
   }
 }

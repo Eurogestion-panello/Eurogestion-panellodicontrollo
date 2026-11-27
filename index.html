@@ -22,6 +22,8 @@ h1{font-size:1.7rem}h2{font-size:1.2rem}h3{font-size:1.15rem;margin-bottom:8px}
 .bt.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .bt.peric{border-color:var(--rosso);color:var(--rosso)}
 .bt:disabled{opacity:.5}
+.nov{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.nov p{margin:4px 0 0;white-space:pre-line}
+textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 0}
 input,select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
 #login{max-width:380px;margin:12vh auto;padding:0 16px}
@@ -62,6 +64,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
  </div>
  <p class="hint" style="margin:0 0 16px"><span id="chi"></span> · <span id="riepilogo"></span></p>
  <div id="lista"></div>
+ <section class="card" id="novita" hidden>
+  <div class="testa"><div><h2>Novità per i gestionali</h2><span class="hint">Compaiono nella sezione “Novità” del gestionale di tutti i saloni.</span></div><button class="bt pri" id="novNuova">Nuova novità</button></div>
+  <div id="novLista" style="margin-top:10px"></div>
+ </section>
  <p class="hint">“Sospendi servizio” ferma solo il gestionale del salone: l’app dei clienti continua a funzionare. Gli abbonamenti si pagano fuori dal pannello: qui si registrano solo scadenze e pagamenti ricevuti.</p>
 </div>
 
