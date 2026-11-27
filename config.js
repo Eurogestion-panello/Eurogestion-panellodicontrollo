@@ -9,12 +9,12 @@
 /* Progetto Firebase di Eurogestion (registro abbonamenti). Console Firebase → progetto del pannello →
    ⚙ Impostazioni progetto → Le tue app → app Web → Configurazione. Finché è 'DA-COMPILARE' il registro è spento. */
 window.CENTRALE = {
-  apiKey: 'DA-COMPILARE',
-  authDomain: 'DA-COMPILARE.firebaseapp.com',
-  projectId: 'DA-COMPILARE',
-  storageBucket: 'DA-COMPILARE.firebasestorage.app',
-  messagingSenderId: '0',
-  appId: 'DA-COMPILARE'
+  apiKey: 'AIzaSyDDU5scVpR5s_IXPm4C2wKBpjfyo17uAOA',
+  authDomain: 'eurogestion-panello.firebaseapp.com',
+  projectId: 'eurogestion-panello',
+  storageBucket: 'eurogestion-panello.firebasestorage.app',
+  messagingSenderId: '10428889246',
+  appId: '1:10428889246:web:6a6163c6745bc6e554638f'
 };
 
 /* Elenco dei saloni. Per aggiungerne uno: copia un blocco e cambia i valori (li trovi in config.js dell'app del salone).
