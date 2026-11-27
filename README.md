@@ -8,6 +8,8 @@ Un'unica pagina con tutti i saloni del servizio Radix Salon: stato, numeri essen
 - `index.html`, `pannello.js`: il pannello (sito statico, GitHub Pages: Settings → Pages → `main` / root).
 - `config.js`: progetto Firebase di Eurogestion (`CENTRALE`) e elenco dei saloni (`SALONI`). Nessun segreto.
 - `regole-progetto-eurogestion.rules`: regole Firestore del progetto di Eurogestion.
+- `regole-saloni.rules`: regole Firestore da incollare nel progetto di ogni salone.
+- `GUIDA.md`: guida passo passo completa.
 
 ## Come funziona l'accesso
 Si entra con **una sola email e password**: il pannello accede con quelle a ogni progetto Firebase dell'elenco.
