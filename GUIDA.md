@@ -19,6 +19,13 @@ E puoi:
 
 ---
 
+## 0. Installare il pannello come app
+Il pannello è un'app web (PWA) con l'icona Eurogestion: si installa senza store.
+- **Android (Chrome)**: apri l'indirizzo → menu ⋮ → **Installa app** (o "Aggiungi a schermata Home").
+- **iPhone (Safari)**: apri l'indirizzo → tasto **Condividi** → **Aggiungi alla schermata Home**.
+- **Computer (Chrome o Edge)**: apri l'indirizzo → icona **Installa** nella barra dell'indirizzo.
+Gli aggiornamenti arrivano da soli: ogni volta che lo apri con internet usa l'ultima versione pubblicata.
+
 ## 1. Come si entra
 1. Apri l'indirizzo del pannello.
 2. Scrivi **la tua email e la tua password Eurogestion** e premi **Entra**.
@@ -166,4 +173,5 @@ Stato Radici: **tutti i passi fatti**; pannello provato con i dati veri il 27/11
 | `config.js` | Progetto Eurogestion (`CENTRALE`) ed elenco dei saloni (`SALONI`). |
 | `regole-progetto-eurogestion.rules` | Regole Firestore del progetto eurogestion-panello. |
 | `regole-saloni.rules` | Regole Firestore da incollare nel progetto di ogni salone. |
+| `manifest.webmanifest`, `sw.js`, icone `*.png` | Rendono il pannello installabile come app (PWA) con l'icona Eurogestion. |
 | `GUIDA.md` | Questa guida. |
