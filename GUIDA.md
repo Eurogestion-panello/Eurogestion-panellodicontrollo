@@ -88,7 +88,28 @@ Progetto: **eurogestion-panello**. Contiene il registro degli abbonamenti.
 1. Progetto creato e app Web aggiunta (configurazione già nel file `config.js` del pannello).
 2. **Authentication** → Metodo di accesso → **Email/password** attivo → utente Eurogestion creato.
 3. **Firestore** creato in Europa, in modalità produzione.
-4. **Regole**: quelle del file `regole-progetto-eurogestion.rules` (aggiornate: comprendono anche le **Novità**, da ripubblicare).
+4. **Regole**: quelle del file `regole-progetto-eurogestion.rules`, cioè:
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       function eurogestion() {
+         return request.auth != null &&
+           exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+       }
+       match /staff/{uid} {
+         allow read: if request.auth != null && request.auth.uid == uid;
+       }
+       match /abbonamenti/{id} {
+         allow read, write: if eurogestion();
+       }
+       match /novita/{id} {
+         allow read: if true;
+         allow write: if eurogestion();
+       }
+     }
+   }
+   ```
 5. Documento **`staff/<UID>`** creato (UID dell'utente Eurogestion *in questo progetto*).
 6. **Authentication → Impostazioni → Domini autorizzati**: `eurogestion-panello.github.io`.
 
@@ -105,7 +126,7 @@ Progetto: **eurogestion-panello**. Contiene il registro degli abbonamenti.
    del file `regole-saloni.rules` e premi **Pubblica**.
 5. **Authentication → Impostazioni → Domini autorizzati → Aggiungi dominio**: `eurogestion-panello.github.io`.
 
-Stato Radici: passi 1–4 fatti; **passo 5 (dominio) da fare**.
+Stato Radici: **tutti i passi fatti**; pannello provato con i dati veri il 27/11/2026.
 
 ---
 
