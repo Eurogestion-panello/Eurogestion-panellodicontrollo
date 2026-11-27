@@ -46,12 +46,16 @@ Cosa vedi tu se apri il suo gestionale: lavori normalmente, con un avviso rosso 
 
 ### Impostare l'abbonamento di un salone
 1. Premi **Abbonamento**.
-2. Scegli il **piano** (mensile o annuale), l'**importo**, la data **"pagato fino al"** e una nota (es. "bonifico il 5 del mese").
+2. Scegli il **piano**, cioè ogni quanto paga il salone (come sul sito: 500 € + IVA all'anno):
+   - **Mensile**: 12 rate da 41,67 € + IVA;
+   - **Semestrale**: 2 rate da 250 € + IVA;
+   - **Annuale**: un'unica rata da 500 € + IVA.
+   Il pannello propone l'importo della rata (puoi correggerlo), poi imposti la data **"pagato fino al"** e una nota (es. "bonifico il 5 del mese").
 3. **Conferma**.
 
 ### Registrare un pagamento ricevuto
 1. Premi **Registra pagamento**.
-2. Controlla data, importo e **nuova scadenza** (il pannello la propone già: +1 mese o +1 anno).
+2. Controlla data, importo e **nuova scadenza** (il pannello la propone già: +1 mese, +6 mesi o +1 anno secondo il piano).
 3. Aggiungi una nota se vuoi (es. numero del bonifico) → **Conferma**.
 
 ### Cosa vede il titolare dell'abbonamento

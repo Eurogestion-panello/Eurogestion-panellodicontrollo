@@ -16,7 +16,10 @@ const oggi = () => iso(new Date());
 const dataIt = k => { if (!k) return '–'; const [y, m, d] = String(k).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
 const quando = ms => ms ? new Date(ms).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : '–';
 const euro = n => (Number(n) || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
-const piuPeriodo = (k, piano) => { const d = new Date(k + 'T12:00:00'); if (piano === 'annuale') d.setFullYear(d.getFullYear() + 1); else d.setMonth(d.getMonth() + 1); return iso(d); };
+/* piani come sul sito eurogestionradix.it: 500 € + IVA all'anno, pagabili ogni mese, ogni sei mesi o in un'unica volta */
+const PIANI = { mensile: { nome: 'Mensile', mesi: 1, importo: 41.67 }, semestrale: { nome: 'Semestrale', mesi: 6, importo: 250 }, annuale: { nome: 'Annuale', mesi: 12, importo: 500 } };
+const piano = p => PIANI[p] || PIANI.mensile;
+const piuPeriodo = (k, p) => { const d = new Date(k + 'T12:00:00'), g = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + piano(p).mesi); d.setDate(Math.min(g, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
 const giorniA = k => Math.round((new Date(k + 'T12:00:00') - new Date(oggi() + 'T12:00:00')) / 864e5);
 
 /* ---------- collegamenti Firebase ---------- */
@@ -100,7 +103,7 @@ function disegna() {
       ${d.errore ? `<p class="err">${esc(d.errore)}</p>` : ''}
       ${sospeso ? `<p class="hint">Sospeso il ${quando(d.serv.agg)}${d.serv.messaggio ? ' – “' + esc(d.serv.messaggio) + '”' : ''}</p>` : ''}
       <div class="nums">${num(d.mese, 'prenotazioni del mese')}${num(d.clienti, 'clienti registrati')}${num(d.ultima ? quando(d.ultima) : null, 'ultima prenotazione')}${num(d.notifiche === undefined ? null : d.notifiche ? 'accese' : 'spente', 'notifiche server')}</div>
-      <div class="abb ${a.cl}"><b>Abbonamento:</b> ${esc(a.t)}${s.abb && s.abb.importo ? ` · ${euro(s.abb.importo)} ${esc(s.abb.piano || '')}` : ''}${s.abb && s.abb.note ? `<br><span class="hint">${esc(s.abb.note)}</span>` : ''}</div>
+      <div class="abb ${a.cl}"><b>Abbonamento:</b> ${esc(a.t)}${s.abb && s.abb.importo ? ` · ${euro(s.abb.importo)} + IVA · ${esc(piano(s.abb.piano).nome)}` : ''}${s.abb && s.abb.note ? `<br><span class="hint">${esc(s.abb.note)}</span>` : ''}</div>
       <div class="tasti">
         <a class="bt" href="${esc(s.gestionale)}" target="_blank" rel="noopener">Apri gestionale</a>
         ${C ? `<button class="bt" data-abb="${esc(s.id)}">Abbonamento</button><button class="bt" data-pag="${esc(s.id)}">Registra pagamento</button>` : ''}
@@ -171,11 +174,16 @@ async function cambiaServizio(s) {
 }
 async function modificaAbb(s) {
   const a = s.abb || {};
-  const r = await finestra(`<h3>Abbonamento – ${esc(s.nome)}</h3>
-    <label>Piano<select name="piano"><option value="mensile" ${a.piano !== 'annuale' ? 'selected' : ''}>Mensile</option><option value="annuale" ${a.piano === 'annuale' ? 'selected' : ''}>Annuale</option></select></label>
-    <label>Importo (€)<input name="importo" type="number" step="0.01" min="0" value="${esc(a.importo || '')}"></label>
+  const att = PIANI[a.piano] ? a.piano : 'mensile';
+  const pr = finestra(`<h3>Abbonamento – ${esc(s.nome)}</h3>
+    <label>Piano (rata)<select name="piano">${Object.entries(PIANI).map(([k, v]) => `<option value="${k}" ${k === att ? 'selected' : ''}>${v.nome} – ${euro(v.importo)} + IVA</option>`).join('')}</select></label>
+    <label>Importo della rata (€ + IVA)<input name="importo" type="number" step="0.01" min="0" value="${esc(a.importo || piano(att).importo)}"></label>
     <label>Pagato fino al (scadenza)<input name="scadenza" type="date" value="${esc(a.scadenza || '')}"></label>
     <label>Note<input name="note" value="${esc(a.note || '')}" placeholder="Es. paga con bonifico il 5 del mese"></label>`);
+  /* cambiando piano propongo l'importo del sito (si può sempre correggere) */
+  const sel = $('dlgIn').querySelector('[name=piano]'), imp = $('dlgIn').querySelector('[name=importo]');
+  sel.onchange = () => { imp.value = piano(sel.value).importo; };
+  const r = await pr;
   if (!r) return;
   const nuovo = Object.assign({}, a, { piano: r.piano, importo: Number(r.importo) || 0, scadenza: r.scadenza || '', note: r.note.trim(), agg: Date.now() });
   delete nuovo.errore;
@@ -183,17 +191,17 @@ async function modificaAbb(s) {
   await copiaAlSalone(s, nuovo);
 }
 async function registraPagamento(s) {
-  const a = s.abb || {}, piano = a.piano || 'mensile';
+  const a = s.abb || {}, pi = PIANI[a.piano] ? a.piano : 'mensile';
   const base = a.scadenza && a.scadenza > oggi() ? a.scadenza : oggi();
   const r = await finestra(`<h3>Pagamento ricevuto – ${esc(s.nome)}</h3>
     <p class="hint">Registra un pagamento già ricevuto (bonifico, contanti…): il pannello non incassa nulla.</p>
     <label>Data<input name="data" type="date" value="${oggi()}"></label>
-    <label>Importo (€)<input name="importo" type="number" step="0.01" min="0" value="${esc(a.importo || '')}"></label>
-    <label>Nuova scadenza<input name="scadenza" type="date" value="${piuPeriodo(base, piano)}"></label>
+    <label>Importo (€ + IVA)<input name="importo" type="number" step="0.01" min="0" value="${esc(a.importo || piano(pi).importo)}"></label>
+    <label>Nuova scadenza<input name="scadenza" type="date" value="${piuPeriodo(base, pi)}"></label>
     <label>Nota<input name="nota" placeholder="Es. bonifico n. …"></label>`);
   if (!r) return;
   const pag = (a.pagamenti || []).concat({ data: r.data, importo: Number(r.importo) || 0, nota: r.nota.trim() }).slice(-60);
-  const nuovo = Object.assign({}, a, { piano, scadenza: r.scadenza, pagamenti: pag, agg: Date.now() });
+  const nuovo = Object.assign({}, a, { piano: pi, scadenza: r.scadenza, pagamenti: pag, agg: Date.now() });
   delete nuovo.errore;
   try { await setDoc(doc(C.db, 'abbonamenti', s.id), nuovo); s.abb = nuovo; disegna(); } catch (e) { alert('Non riuscito: ' + (e.code || e.message)); return; }
   await copiaAlSalone(s, nuovo);
