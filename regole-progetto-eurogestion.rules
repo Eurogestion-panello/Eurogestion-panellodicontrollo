@@ -1,0 +1,18 @@
+rules_version = '2';
+// Regole del progetto Firebase di EUROGESTION (pannello di controllo, registro abbonamenti).
+// Da incollare in Firebase > Firestore Database > Regole, poi "Pubblica".
+// Può leggere e scrivere SOLO chi ha il documento staff/<UID>, creato a mano nella console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eurogestion() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+    match /staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    match /abbonamenti/{id} {
+      allow read, write: if eurogestion();
+    }
+  }
+}

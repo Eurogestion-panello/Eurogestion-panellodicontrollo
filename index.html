@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pannello Eurogestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f4f2ec;--surf:#fff;--ink:#22261b;--mute:#6b705f;--line:#e3e0d5;--acc:#6e7a3c;--rosso:#b3261e;--giallo:#9a6b00;--verde:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#171913;--surf:#22251d;--ink:#eef0e6;--mute:#a3a894;--line:#363a2e;--acc:#a7b46a;--rosso:#ff8a80;--giallo:#ffcc66;--verde:#81c784}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:600;margin:0}
+h1{font-size:1.7rem}h2{font-size:1.2rem}h3{font-size:1.15rem;margin-bottom:8px}
+.hint{color:var(--mute);font-size:.85rem}
+.err{color:var(--rosso);font-size:.9rem}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
+.card.sosp{border-color:var(--rosso)}
+.bt{display:inline-block;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:600;font-size:.9rem;line-height:1.3;cursor:pointer;text-decoration:none}
+.bt.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.bt.peric{border-color:var(--rosso);color:var(--rosso)}
+.bt:disabled{opacity:.5}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 0}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+#login{max-width:380px;margin:12vh auto;padding:0 16px}
+#app{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.bar h1{flex:1}
+.testa{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pill{border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.verde{background:color-mix(in srgb,var(--verde) 15%,transparent);color:var(--verde)}
+.pill.rosso{background:color-mix(in srgb,var(--rosso) 15%,transparent);color:var(--rosso)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.num{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.num b{display:block;font-size:1.05rem}.num span{font-size:.78rem;color:var(--mute)}
+.abb{border-radius:12px;padding:8px 12px;font-size:.9rem;border-left:4px solid var(--line);background:var(--bg)}
+.abb.rosso{border-color:var(--rosso)}.abb.giallo{border-color:var(--giallo)}.abb.verde{border-color:var(--verde)}
+.tasti{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tasti.fine{justify-content:flex-end;margin-top:16px}
+dialog{border:none;border-radius:18px;padding:18px;max-width:440px;width:calc(100% - 32px);background:var(--surf);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="attesa" style="text-align:center;padding:30vh 0;color:var(--mute)">Caricamento…</div>
+
+<div id="login" hidden>
+ <div class="card">
+  <h1 style="margin-bottom:4px">Pannello Eurogestion</h1>
+  <p class="hint" style="margin:0 0 6px">Un solo accesso per tutti i saloni.</p>
+  <label>Email<input id="lMail" type="email" autocomplete="username"></label>
+  <label>Password<input id="lPass" type="password" autocomplete="current-password"></label>
+  <p class="err" id="lErr"></p>
+  <button class="bt pri" id="lIn" style="width:100%">Entra</button>
+ </div>
+</div>
+
+<div id="app" hidden>
+ <div class="bar">
+  <h1>Pannello Eurogestion</h1>
+  <button class="bt" id="aggiorna">Aggiorna</button>
+  <button class="bt" id="esci">Esci</button>
+ </div>
+ <p class="hint" style="margin:0 0 16px"><span id="chi"></span> · <span id="riepilogo"></span></p>
+ <div id="lista"></div>
+ <p class="hint">“Sospendi servizio” ferma solo il gestionale del salone: l’app dei clienti continua a funzionare. Gli abbonamenti si pagano fuori dal pannello: qui si registrano solo scadenze e pagamenti ricevuti.</p>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgIn"></form></dialog>
+
+<script src="config.js"></script>
+<script type="module" src="pannello.js"></script>
+</body>
+</html>
